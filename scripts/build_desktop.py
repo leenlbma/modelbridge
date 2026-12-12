@@ -4,6 +4,7 @@ First run downloads managed Python and locked dependencies; no user data ships.
 """
 import argparse
 import hashlib
+import http.client
 import json
 from pathlib import Path
 import plistlib
@@ -12,7 +13,12 @@ import subprocess
 import tempfile
 import tarfile
 import urllib.request
-from check_public import check, source_paths
+if __package__:
+    from .check_public import check, source_paths
+    from .check_electron import RuntimePinError, validate_runtime, verify_archive
+else:
+    from check_public import check, source_paths
+    from check_electron import RuntimePinError, validate_runtime, verify_archive
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -51,25 +57,52 @@ def bundle_bootstrap(target):
         shutil.copy2(ROOT / name, backend / name)
 
 
-def main():
+def prepare_electron_archive(pin, electron_zip=None):
+    """Return only a verified archive, without touching the application output."""
+    if electron_zip is not None:
+        archive = Path(electron_zip)
+        # An explicit path is an input, never a destination for a download.
+        verify_archive(archive, pin)
+        return archive
+    cache = Path.home() / 'Library/Caches/electron'
+    candidates = sorted(cache.rglob(pin['archive'])) if cache.exists() else []
+    archive = candidates[0] if candidates else ROOT / '.desktop-build' / pin['archive']
+    if archive.exists():
+        # Never silently replace a corrupt cache or fall back to another version.
+        verify_archive(archive, pin)
+        return archive
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    url = 'https://github.com/electron/electron/releases/download/v' + pin['version'] + '/' + pin['archive']
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=archive.parent, prefix=archive.name + '.', suffix='.part', delete=False) as target:
+            temporary = Path(target.name)
+            with urllib.request.urlopen(url, timeout=60) as response:
+                shutil.copyfileobj(response, target)
+        verify_archive(temporary, pin)
+        temporary.replace(archive)
+    except (OSError, RuntimePinError, http.client.HTTPException) as error:
+        raise RuntimePinError(f'Electron download/verification failed; nothing was packaged: {error}') from error
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return archive
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--electron-zip', type=Path)
     parser.add_argument('--no-zip', action='store_true')
     parser.add_argument('--dmg', action='store_true')
-    args = parser.parse_args()
-    check(source_paths())
-    pin = json.loads((ROOT / 'desktop/runtime.json').read_text())
+    args = parser.parse_args(argv)
+    # Check all pins before network access, extraction, output creation or removal.
+    try:
+        pin = validate_runtime(ROOT)
+        check(source_paths())
+        archive = prepare_electron_archive(pin, args.electron_zip)
+    except RuntimePinError as error:
+        raise SystemExit(str(error)) from error
     package = json.loads((ROOT / 'package.json').read_text())
-    cache = Path.home() / 'Library/Caches/electron'
-    candidates = list(cache.rglob(pin['archive'])) if cache.exists() else []
-    archive = args.electron_zip or (candidates[0] if candidates else ROOT / '.desktop-build' / pin['archive'])
-    if not archive.exists():
-        archive.parent.mkdir(parents=True, exist_ok=True)
-        url = 'https://github.com/electron/electron/releases/download/v' + pin['version'] + '/' + pin['archive']
-        with urllib.request.urlopen(url, timeout=60) as response, archive.open('wb') as target:
-            shutil.copyfileobj(response, target)
-    if hashlib.sha256(archive.read_bytes()).hexdigest() != pin['sha256']:
-        raise SystemExit('Electron runtime checksum mismatch; nothing was packaged.')
     output = ROOT / 'desktop-dist' / ('ModelBridge-' + package['version'] + '-macOS-' + pin['arch'])
     output.mkdir(parents=True, exist_ok=True)
     app = output / 'ModelBridge.app'
@@ -111,7 +144,7 @@ def main():
         shutil.copy2(ROOT / 'macos/ModelBridge.icns', resources / 'ModelBridge.icns')
         target = resources / 'app'
         target.mkdir()
-        allowlist = ['desktop/main.cjs', 'desktop/backend.cjs', 'desktop/setup.cjs', 'desktop/preload.cjs', 'desktop/trayTemplate.png', 'desktop/trayTemplate@2x.png',
+        allowlist = ['desktop/main.cjs', 'desktop/backend.cjs', 'desktop/setup.cjs', 'desktop/preload.cjs', 'desktop/runtime.json', 'desktop/' + pin['checksums_file'], 'desktop/trayTemplate.png', 'desktop/trayTemplate@2x.png',
                      'web/index.html', 'web/app.js', 'web/style.css', 'web/icon.svg', 'macos/ModelBridge.icns', 'LICENSE', 'THIRD_PARTY_NOTICES.md']
         for name in allowlist:
             dest = target / name

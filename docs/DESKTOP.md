@@ -34,7 +34,9 @@ v0.3.2 是可安装的 Electron 应用。支持 macOS 14+、Apple Silicon；仅�
 
 开发依赖 Node >=22.12.0，执行 npm ci 后 npm start。源码开发模式需要先执行构建；安装资源位于构建应用内，未准备资源的开发模式不支持首次安装。可用已有后台测试界面。
 
-`python3 scripts/build_desktop.py --dmg` 从校验通过的 Electron 42.11.15 官方包构建应用，附带 Electron/Chromium 与 uv 许可证，完成本地签名与严格校验，输出 ZIP、DMG 和 SHA256SUMS。构建缓存放在 .desktop-build。项目 LICENSE 与第三方声明同时进入应用与后台资源。`scripts/build_release.py` 单独生成源码 ZIP，不包含运行数据、密钥、测试截图和下载缓存。
+`python3 scripts/build_desktop.py --dmg` 从校验通过的 Electron 45.7.0 官方包构建应用，附带 Electron/Chromium 与 uv 许可证，完成本地签名与严格校验，输出 ZIP、DMG 和 SHA256SUMS。构建缓存放在 .desktop-build。项目 LICENSE 与第三方声明同时进入应用与后台资源。`scripts/build_release.py` 单独生成源码 ZIP，不包含运行数据、密钥、测试截图和下载缓存。
+
+`npm run check:electron` 离线检查 npm、锁文件、runtime pin、官方 checksum 快照及许可证版本一致；`python3 scripts/check_electron.py --verify-official` 显式联网复核官方 hash。构建在下载和操作输出前强制检查；`npm start` 另检查已安装版本，拒绝残缺安装和自定义运行时覆盖。45.7.0 的版本选择、升级影响与待执行 Mac 验收见 [Electron 升级说明](ELECTRON_UPGRADE.md)。
 
 隔离验收可给应用传 `--service-dir=绝对路径 --setup-label=com.modelbridge.acceptance.自定义标识`。只给目录不提供标签时禁止安装，防止误操作日常后台。此参数仅供开发验收，不出现在用户界面。
 

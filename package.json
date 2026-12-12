@@ -6,13 +6,16 @@
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
+    "prestart": "python3 scripts/check_electron.py --installed",
     "start": "electron .",
-    "test": "node --test tests/desktop.test.cjs",
+    "pretest": "python3 scripts/check_electron.py",
+    "test": "node --test tests/*.test.cjs",
+    "check:electron": "python3 scripts/check_electron.py",
     "build:mac": "python3 scripts/build_desktop.py",
     "check:public": "python3 scripts/check_public.py"
   },
   "devDependencies": {
-    "electron": "44.7.1"
+    "electron": "45.7.0"
   },
   "engines": {
     "node": ">=22.12.0"

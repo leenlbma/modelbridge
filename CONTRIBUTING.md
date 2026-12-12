@@ -36,3 +36,5 @@ Do not submit keys, headers, personal paths, company endpoints, prompts, source 
 ## Dependencies and licensing
 
 Keep direct versions in `requirements.in` and resolve the complete set into `requirements.lock`; explain why an update is needed. Electron and uv updates must also update their version pins, official checksums and third-party notices. Contributions are accepted under the repository's MIT license. Preserve third-party license notices and do not submit code or assets you cannot license.
+
+Electron consistency is enforced by `npm run check:electron`, tests, CI, public-file checks and the desktop builder. Updating only the npm dependency is insufficient. Follow the [Electron upgrade and Mac acceptance procedure](docs/ELECTRON_UPGRADE.md), including the official checksum snapshot and packaged runtime verification.

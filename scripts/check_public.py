@@ -7,6 +7,10 @@ import json
 from pathlib import Path
 import re
 import subprocess
+if __package__:
+    from .check_electron import RuntimePinError, validate_runtime
+else:
+    from check_electron import RuntimePinError, validate_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP_LEVEL = (
@@ -79,6 +83,10 @@ def findings(path, root=ROOT):
 
 def check(paths, root=ROOT):
     issues = [issue for path in paths for issue in findings(path, root)]
+    try:
+        validate_runtime(root)
+    except RuntimePinError as error:
+        issues.append('Electron runtime: ' + str(error))
     package = json.loads((root / 'package.json').read_text())
     lock = json.loads((root / 'package-lock.json').read_text())
     version = ast.literal_eval((root / 'bridge/__init__.py').read_text().split('=', 1)[1].strip())

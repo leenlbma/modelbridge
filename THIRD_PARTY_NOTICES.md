@@ -6,7 +6,7 @@ ModelBridge's original code and assets are licensed under MIT. Third-party softw
 
 | Component | Version | License / source | Included notice |
 | --- | --- | --- | --- |
-| Electron | 42.11.15 | [MIT](https://github.com/electron/electron/blob/v42.11.15/LICENSE) | `Contents/Resources/LICENSE` |
+| Electron | 45.7.0 | [MIT](https://github.com/electron/electron/blob/v45.7.0/LICENSE) | `Contents/Resources/LICENSE` |
 | Chromium and Electron dependencies | As distributed with Electron | Multiple licenses | `Contents/Resources/LICENSES.chromium.html` |
 | uv | 0.11.21 | [MIT](https://github.com/astral-sh/uv/blob/0.11.21/LICENSE-MIT) or [Apache-2.0](https://github.com/astral-sh/uv/blob/0.11.21/LICENSE-APACHE) | `Contents/Resources/app/bootstrap/uv-LICENSE-MIT` and `uv-LICENSE-APACHE` |
 

@@ -2,6 +2,16 @@
 
 本文件记录可公开的验证范围。测试不能替代真实供应商和用户机器的验收。私人原始记录、截图和安装数据保留在本机，不进入 Git 或发布包。
 
+## Electron 45.7.0 修复候选 — 2026-12-12
+
+在 Linux x86_64、Python 3.12.16、Node 24.24.0 上执行：91 项 Python 测试、27 项 Node 测试通过，无跳过。新增 33 项 Python 用例覆盖版本/校验清单漂移、归档校验与下载失败清理、打包前阻断和已安装版本；新增 7 项 Node 用例执行真实 main/preload 代码、模拟 Electron host，覆盖异步复制及既有安全边界。
+
+首次全量 Python 运行在一项既有 Responses 适配器测试中因环境 SOCKS 代理且缺少 socksio 失败。该用例已模拟 HTTP send；仅在测试进程设置 `NO_PROXY='*' no_proxy='*'` 后重跑全部用例通过。没有修改应用代理行为或锁定依赖来掩盖问题。
+
+`npm ci --ignore-scripts`、离线 pin 检查、已安装 npm 版本检查、官方在线 checksum 复核、公开文件扫描、JavaScript/Python 语法检查、源码 ZIP 构建均通过。官方 darwin-arm64 ZIP 实际下载后通过生产代码的 SHA256 验证；包内 Framework 版本为 45.7.0、可执行文件为 arm64。npm tarball SHA512 也与 registry integrity 匹配。
+
+**未执行** Mac `.app`/DMG 构建、codesign、hdiutil、真实 Electron GUI、launchd 安装/恢复、干净 Mac/Gatekeeper 验收；未触发远端 CI、真实模型请求、合并、tag 或发布。Linux 测试不能补足这些验收。命令及预期结果见 [Electron 升级与 Mac 验收](ELECTRON_UPGRADE.md)。
+
 ## v0.3.2 开源预览
 
 新增公开文件检查、跨 Linux/macOS CI、许可证随包分发、公共服务默认值和早期无地址配置的安全处理。最终自动化状态以 [GitHub Actions](https://github.com/leenlbma/modelbridge/actions/workflows/ci.yml) 对应提交为准。

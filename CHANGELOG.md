@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Align Electron npm and packaged runtime pins at 45.7.0 with the verified official arm64 checksum list.
+- Fail tests, CI and packaging when version, lockfile, archive or checksum pins drift; verify downloads before using them and reject corrupt inputs without touching app output.
+- Await asynchronous clipboard writes and retain the renderer, IPC and local-service security boundaries.
+- Add runtime/packaging and desktop boundary regressions, with explicit Mac acceptance steps. This is a source change, not a published release or completed Mac validation.
+
 ## 0.3.2 — 2026-10-17
 
 First public open-source preview.

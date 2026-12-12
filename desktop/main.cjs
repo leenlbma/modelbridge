@@ -97,10 +97,12 @@ function installIPC() {
     try { return { ok: true, data: await backend.call(route, body) }; }
     catch (error) { return errorValue(error); }
   });
-  ipcMain.handle('bridge:copy', (event, text) => {
+  ipcMain.handle('bridge:copy', async (event, text) => {
     guard(event);
     if (typeof text !== 'string' || text.length > 4096) return false;
-    clipboard.writeText(text); return true;
+    // Electron 44+ resolves this Promise only after the clipboard write completes.
+    try { await clipboard.writeText(text); return true; }
+    catch { return false; }
   });
   ipcMain.on('bridge:workspace', (event, state) => { if (trusted(event)) { dirty = state?.dirty === true; busy = state?.busy === true; } });
   ipcMain.handle('bridge:export', async (event, kind) => {
